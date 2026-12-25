@@ -26,7 +26,7 @@ header h1{margin:0;font-size:2.4em}
 .row{display:flex;gap:12px;align-items:center;padding:6px 0;border-bottom:1px solid #2a2140}
 .row img{width:32px;height:32px;border-radius:50%}
 .win{color:#4ade80}.loss{color:#fb7185}
-#medal{width:100px;height:110px;margin:auto;display:grid;place-items:center;clip-path:polygon(50% 0,100% 20%,90% 75%,50% 100%,10% 75%,0 20%)}
+#medal{display:grid;place-items:center}
 #mmr{font-size:3.4em;font-weight:700}.c{text-align:center}
 details label{display:flex;justify-content:space-between;gap:12px;padding:6px 0}summary{cursor:pointer}
 .pick{display:flex;flex-wrap:wrap;gap:10px}
@@ -101,6 +101,20 @@ body{padding-bottom:90px}
 .fav .hero{border-color:var(--plus)}
 .fav select{width:100%;margin-top:6px;background:#211a33;font-size:.85em}
 .plusname{color:var(--plus);font-weight:700;margin-top:8px;filter:brightness(1.3)}
+.rk{position:relative;display:inline-block;width:120px;height:120px;flex:none}
+.rk img{position:absolute;inset:0;width:100%;height:100%;border-radius:0!important}
+.rk.small{width:40px;height:40px}
+.mini{width:64px;height:36px;border-radius:5px;object-fit:cover}
+.big{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;margin-bottom:8px}
+div.mini,div.big{display:grid;place-items:center;background:#2a2140}
+.match{display:grid;grid-template-columns:64px 28px 90px 56px 1fr 40px 84px;gap:12px;align-items:center;padding:8px 10px;border-radius:8px;margin-bottom:4px;background:#ffffff08;border-left:3px solid #4ade80;transition:background-color .2s,transform .2s}
+.match.lost{border-left-color:#fb7185}
+.match:hover{background:#ffffff14;transform:translateX(4px)}
+.match small{opacity:.65}.match .when{text-align:right}.match .when small{display:block}
+.fresh .match{animation:slide .45s ease both}
+@media(max-width:640px){.match{grid-template-columns:64px 28px 1fr 40px 76px}.match .party,.match .mmrd{display:none}}
+#lm video{width:100%;max-height:280px;object-fit:contain}
+.fav .tier.art{background:none;clip-path:none;width:52px;height:52px}.tier img{width:100%;height:100%}
 </style>
 <nav><b><span class="flower">✿</span> Sakura</b><a href="#!" data-go="top">Обзор</a><a href="#!" data-go="pf">Профиль</a><a href="#!" data-go="fr">Друзья</a><a href="#!" data-go="lb">Лидерборд</a><a href="#!" data-go="hist">История</a><span class="grow"></span><a class="btn" id="dl">Скачать оверлей</a><button id="auth">Войти через Steam</button></nav>
 <header id="top"><img id="ava" alt="" hidden><div><h1 id="nick">Sakura</h1><div id="myid">Трекер рейтинга Dota 2</div></div></header>
@@ -138,8 +152,8 @@ function safe(name) {
 }
 const store = safe("localStorage"), temp = safe("sessionStorage");
 // ЗАПОЛНИТЕ ДВЕ СТРОКИ
-const API = "https://qqcljsnwdeyybwxanuzu.supabase.co/functions/v1/api";
-const EXE = "https://github.com/nevemid/SAKURA/releases/latest/download/SakuraOverlay.exe";
+const API = "https://ВАШ_ПРОЕКТ.supabase.co/functions/v1/api";
+const EXE = "https://github.com/ВАШ_ЛОГИН/ВАШ_РЕПОЗИТОРИЙ/releases/latest/download/SakuraOverlay.exe";
 
 const $ = (id) => document.getElementById(id);
 const MEDALS = [["Нет ранга","#59636f"],["Herald","#7d8b5a"],["Guardian","#8f9aa6"],["Crusader","#4fa39a"],["Archon","#6fae55"],["Legend","#d0a043"],["Ancient","#8f6fd1"],["Divine","#4f8fe0"],["Immortal","#d9574a"]];
@@ -181,15 +195,14 @@ async function call(route, body) {
 function person(u, place) {
   const row = el("div", "", "row");
   const img = el("img"); img.src = u.avatar || ""; img.alt = "";
-  row.append(el("b", place), img, el("span", u.name, "grow"), el("span", rankName(u.rank)),
+  row.append(el("b", place), img, el("span", u.name, "grow"), rankIcon(u.rank, "small"), el("span", rankName(u.rank)),
     el("b", signed(u.gain), u.gain < 0 ? "loss" : "win"));
   return row;
 }
 
 function render(d) {
   $("app").hidden = false;
-  $("medal").style.background = medal(d.user.rank)[1];
-  $("medal").textContent = "★".repeat((d.user.rank || 0) % 10);
+  $("medal").replaceChildren(rankIcon(d.user.rank));
   $("rank").textContent = rankName(d.user.rank);
   $("nick").textContent = d.user.name;
   $("ava").src = d.user.avatar || ""; $("ava").hidden = !d.user.avatar;
@@ -204,13 +217,6 @@ function render(d) {
   profile(d);
   $("board").replaceChildren(...d.board.map((u, i) => person(u, i + 1)));
   $("friends").replaceChildren(...d.board.filter((u) => d.friends.includes(u.id)).map((u) => person(u, "")));
-  $("games").replaceChildren(...d.games.map((x) => {
-    const row = el("div", "", "row");
-    row.append(el("span", new Date(x.end_at * 1000).toLocaleString("ru"), "grow"),
-      el("span", x.win ? "Победа" : "Поражение"),
-      el("b", (x.exact === null ? "≈" : "") + signed(x.delta), x.win ? "win" : "loss"));
-    return row;
-  }));
 }
 $("save").onclick = () => $("val").value && call("mmr", { mmr: Number($("val").value) });
 $("add").onclick = () => $("fid").value && call("friend", { id: Number($("fid").value) });
@@ -260,11 +266,11 @@ let heroNames;
 async function extras(id, games) {
   try {
     const get = async (p) => { const r = await fetch(OD + p); if (!r.ok) throw new Error(); return r.json(); };
-    heroNames ||= Object.fromEntries((await get("/heroes")).map((h) => [h.id, h.localized_name]));
+    const heroes = await loadHeroes();
     const list = (await get(`/players/${id}/matches?limit=25`)).filter((m) => m.radiant_win !== null);
     if (!list.length) return;
     const won = (m) => (m.player_slot < 128) === m.radiant_win;
-    const hero = (m) => heroNames[m.hero_id] || "?";
+    const hero = (m) => heroes[m.hero_id]?.localized_name || "?";
     const pct = (a, b) => (b ? Math.round((100 * a) / b) + " %" : "—");
     const sum = (k) => list.reduce((s, m) => s + m[k], 0);
     const party = list.filter((m) => m.party_size);
@@ -277,17 +283,13 @@ async function extras(id, games) {
       stat(((sum("kills") + sum("assists")) / Math.max(1, sum("deaths"))).toFixed(1), "Средний KDA"));
     $("donut").style.background = `conic-gradient(var(--accent) ${rate * 360}deg, #3b1638 0)`;
     $("trend").replaceChildren(...list.slice(0, 8).map((m) => {
-      const d = el("div"), icon = el("div", hero(m).slice(0, 2), "hero");
+      const d = el("div"), icon = face(heroes[m.hero_id], "mini");
       d.title = icon.title = hero(m);
       d.append(icon, el("span", won(m) ? "В" : "П", "tag " + (won(m) ? "win" : "loss")));
       return d;
     }));
-    const m = list[0], g = games.find((x) => x.match_id === m.match_id);
-    $("lm").replaceChildren(el("h3", hero(m)),
-      el("span", won(m) ? "ПОБЕДА" : "ПОРАЖЕНИЕ", "tag " + (won(m) ? "win" : "loss")),
-      el("p", `${m.kills} / ${m.deaths} / ${m.assists}`),
-      el("p", g ? "MMR " + (g.exact === null ? "≈" : "") + signed(g.delta) : "Без изменения MMR"),
-      el("small", new Date(m.start_time * 1000).toLocaleString("ru")));
+    lastMatch(list[0], heroes[list[0].hero_id], games);
+    history_(list, heroes, games);
   } catch { $("tstats").textContent = "Тренды пока недоступны"; }
 }
 
@@ -459,7 +461,15 @@ function plusPicker(key, hero, card, badge) {
   const paint = (level) => {
     const [, name, color] = PLUS.find(([min]) => level >= min);
     badge.textContent = level || "?";
-    badge.title = title.textContent = name;
+    badge.classList.remove("art");
+    const file = { "Бронза": "bronze", "Серебро": "silver", "Золото": "gold", "Платина": "platinum", "Мастер": "master", "Грандмастер": "grandmaster" }[name];
+    if (file) {
+      const art = new Image();
+      art.alt = name;
+      art.onload = () => { if (Number(select.value) === level) { badge.replaceChildren(art); badge.classList.add("art"); } };
+      art.src = `plus/${file}.png`;
+    }
+    badge.title = title.textContent = level ? `${name}, уровень ${level}` : name;
     card.style.setProperty("--plus", color);
   };
   select.value = saved[key] || 0;
@@ -486,7 +496,7 @@ async function favorites(id) {
       const s = favStats.find((v) => v.id === Number(x.hero_id));
       const name = s?.localized_name || "?";
       const card = el("div", "", "fav"), badge = el("span", "", "tier");
-      card.append(badge, el("div", name.slice(0, 2), "hero"), el("b", name),
+      card.append(badge, face(s, "big"), el("b", name),
         el("small", "Матчей: " + x.games), el("small", "Ваш винрейт: " + Math.round((100 * x.win) / x.games) + " %"),
         plusPicker(id + ":" + x.hero_id, name, card, badge));
       return card;
@@ -498,5 +508,81 @@ async function favorites(id) {
     favFor = null;
     $("fav").textContent = "Любимые герои пока недоступны";
   }
+}
+
+const CDN = "https://cdn.cloudflare.steamstatic.com";
+let heroesLoading;
+function loadHeroes() {
+  heroesLoading ||= fetch(OD + "/heroStats")
+    .then((r) => { if (!r.ok) throw new Error(); return r.json(); })
+    .then((list) => Object.fromEntries(list.map((x) => [x.id, x])))
+    .catch((e) => { heroesLoading = null; throw e; });
+  return heroesLoading;
+}
+function face(hero, cls) {
+  const name = hero?.localized_name || "?";
+  const img = el("img", "", cls);
+  img.alt = img.title = name;
+  img.onerror = () => img.replaceWith(el("div", name.slice(0, 2), cls));
+  img.src = hero ? CDN + hero.img : "";
+  return img;
+}
+// медали из игры; если не загрузились, остаётся название ранга
+function rankIcon(tier, size) {
+  const box = el("span", "", "rk " + (size || "")), major = Math.floor((tier || 0) / 10), star = (tier || 0) % 10;
+  box.title = rankName(tier);
+  const add = (file) => {
+    const img = new Image();
+    img.alt = "";
+    img.onerror = () => img.remove();
+    img.src = `https://www.opendota.com/assets/images/dota2/rank_icons/${file}.png`;
+    box.append(img);
+  };
+  add("rank_icon_" + major);
+  if (star && major < 8) add("rank_star_" + star);
+  return box;
+}
+function ago(sec) {
+  const h = Math.floor((Date.now() / 1000 - sec) / 3600);
+  return h < 1 ? "только что" : h < 24 ? h + " ч. назад" : Math.floor(h / 24) + " дн. назад";
+}
+const isWin = (m) => (m.player_slot < 128) === m.radiant_win;
+const mmrText = (m, games) => {
+  const g = games.find((x) => x.match_id === m.match_id);
+  return g ? (g.exact === null ? "≈" : "") + signed(g.delta) : "";
+};
+function history_(list, heroes, games) {
+  $("games").replaceChildren(...list.map((m) => {
+    const win = isWin(m), row = el("a", "", "match" + (win ? "" : " lost"));
+    row.href = "https://www.opendota.com/matches/" + m.match_id;
+    row.target = "_blank"; row.rel = "noopener";
+    row.style.cssText = "color:inherit;text-decoration:none";
+    const when = el("span", "", "when");
+    when.append(el("span", Math.floor(m.duration / 60) + ":" + String(m.duration % 60).padStart(2, "0")), el("small", ago(m.start_time)));
+    row.append(face(heroes[m.hero_id], "mini"),
+      el("span", win ? "В" : "П", "tag " + (win ? "win" : "loss")),
+      el("span", `${m.kills} / ${m.deaths} / ${m.assists}`),
+      el("b", mmrText(m, games), "mmrd " + (win ? "win" : "loss")),
+      el("small", !m.party_size ? "" : m.party_size > 1 ? "Группа: " + m.party_size : "Соло", "party"),
+      m.average_rank ? rankIcon(m.average_rank, "small") : el("span"), when);
+    return row;
+  }));
+}
+function lastMatch(m, hero, games) {
+  const box = $("lm"), mmr = mmrText(m, games), key = m.match_id + mmr;
+  if (box.dataset.key === key) return;
+  box.dataset.key = key;
+  const win = isWin(m), parts = [el("h3", hero?.localized_name || "?")];
+  if (hero?.name) {
+    const base = `${CDN}/apps/dota2/videos/dota_react/heroes/renders/${hero.name.replace("npc_dota_hero_", "")}`;
+    const video = el("video");
+    Object.assign(video, { muted: true, loop: true, playsInline: true, autoplay: !still(), poster: base + ".png" });
+    video.src = base + ".webm";
+    parts.push(video);
+  }
+  parts.push(el("span", win ? "ПОБЕДА" : "ПОРАЖЕНИЕ", "tag " + (win ? "win" : "loss")),
+    el("p", `${m.kills} / ${m.deaths} / ${m.assists}`),
+    el("p", mmr ? "MMR " + mmr : "Без изменения MMR"), el("small", ago(m.start_time)));
+  box.replaceChildren(...parts);
 }
 </script></html>
