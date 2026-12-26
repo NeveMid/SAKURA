@@ -1,6 +1,7 @@
 <!doctype html><html lang="ru"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sakura</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cpath%20d%3D%22M32%2030C22%2024%2019%2012%2026%205l6%206%206-6c7%207%204%2019-6%2025z%22%20fill%3D%22%23f472b6%22%20transform%3D%22rotate%280%2032%2032%29%22/%3E%3Cpath%20d%3D%22M32%2030C22%2024%2019%2012%2026%205l6%206%206-6c7%207%204%2019-6%2025z%22%20fill%3D%22%23f472b6%22%20transform%3D%22rotate%2872%2032%2032%29%22/%3E%3Cpath%20d%3D%22M32%2030C22%2024%2019%2012%2026%205l6%206%206-6c7%207%204%2019-6%2025z%22%20fill%3D%22%23f472b6%22%20transform%3D%22rotate%28144%2032%2032%29%22/%3E%3Cpath%20d%3D%22M32%2030C22%2024%2019%2012%2026%205l6%206%206-6c7%207%204%2019-6%2025z%22%20fill%3D%22%23f472b6%22%20transform%3D%22rotate%28216%2032%2032%29%22/%3E%3Cpath%20d%3D%22M32%2030C22%2024%2019%2012%2026%205l6%206%206-6c7%207%204%2019-6%2025z%22%20fill%3D%22%23f472b6%22%20transform%3D%22rotate%28288%2032%2032%29%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%226%22%20fill%3D%22%23fde68a%22/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ruslan+Display&family=Pixelify+Sans:wght@400;700&family=Forum&display=swap">
 <style>
 body{--accent:#8b5cf6;margin:0 auto;max-width:1100px;padding:0 16px 40px;background:#07050c;color:#ece8f6;font-family:system-ui,sans-serif}
@@ -240,6 +241,30 @@ body{padding-bottom:70px}h2{margin-bottom:8px}.card{margin-top:12px}
 #colors .dot.on{box-shadow:0 0 14px var(--accent)}
 .actions{grid-column:1/-1;display:flex;justify-content:center;gap:10px}
 .actions button{margin:0!important}
+/* кнопки */
+button:not(.dot):not(.lvl):not(.lvlbtn):not(.theme),.btn,.pickfile{position:relative;overflow:hidden;border-radius:12px;border:1px solid color-mix(in srgb,var(--accent) 65%,#fff);background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 55%,#1c0b2e));color:#fff;box-shadow:0 4px 14px color-mix(in srgb,var(--accent) 28%,transparent),inset 0 1px 0 #ffffff33;transition:transform .2s cubic-bezier(.2,1.5,.4,1),box-shadow .3s,filter .3s,background-color .3s}
+button:not(.dot):not(.lvl):not(.lvlbtn):not(.theme):hover,.btn:hover,.set>label:hover .pickfile{transform:translateY(-2px) scale(1.03);filter:brightness(1.12);box-shadow:0 8px 26px color-mix(in srgb,var(--accent) 55%,transparent),inset 0 1px 0 #ffffff44}
+button:not(.dot):not(.lvl):not(.lvlbtn):not(.theme):active,.btn:active,.set>label:active .pickfile{transform:scale(.95);transition-duration:.08s}
+#noimg,#reset,.lvlbtn{border-radius:12px;border:1px solid color-mix(in srgb,var(--accent) 45%,transparent)!important;background:color-mix(in srgb,var(--accent) 12%,transparent)!important;box-shadow:none}
+#noimg:hover,#reset:hover,.lvlbtn:hover{background:color-mix(in srgb,var(--accent) 28%,transparent)!important}
+#auth::after,#noimg::after,#reset::after,.pickfile::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(90deg,transparent,#ffffff44,transparent);transform:skewX(-20deg)}
+#auth:hover::after,#noimg:hover::after,#reset:hover::after,.set>label:hover .pickfile::after{left:140%;transition:left .6s}
+button:focus-visible,.btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+/* оформление берёт цвета темы */
+body{--bg:#0d0a1a}
+.card,header{background:color-mix(in srgb,color-mix(in srgb,var(--accent) 7%,var(--bg)) 88%,transparent);border-color:color-mix(in srgb,var(--accent) 18%,transparent)}
+.card:hover{border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+.petal,.burst{background:color-mix(in srgb,var(--accent) 55%,#fff)}
+/* карточки тем */
+#themes{gap:10px}
+#themes .theme{position:relative;overflow:hidden;height:76px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:5px;padding:10px 12px;border-radius:14px;border:1px solid #ffffff1a;color:#fff;text-align:left;transition:transform .25s cubic-bezier(.2,1.5,.4,1),box-shadow .3s,border-color .3s}
+.theme::before{content:"✿";position:absolute;right:-6px;top:-18px;font-size:58px;line-height:1;color:var(--t);opacity:.55;transition:transform .6s,opacity .3s}
+.theme::after{content:"";width:34px;height:4px;border-radius:4px;background:var(--t);transition:width .35s}
+#themes .theme:hover{transform:translateY(-3px);border-color:var(--t);box-shadow:0 8px 22px color-mix(in srgb,var(--t) 40%,transparent)}
+.theme:hover::before,.theme.on::before{transform:rotate(72deg) scale(1.12);opacity:1}
+.theme:hover::after,.theme.on::after{width:100%}
+#themes .theme.on{border-color:var(--t);box-shadow:0 0 0 1px var(--t),0 0 20px color-mix(in srgb,var(--t) 50%,transparent)}
+#themes .theme:active{transform:scale(.96)}
 </style>
 <nav><b><span class="flower">✿</span> Sakura</b><a href="#!" data-go="top">Обзор</a><a href="#!" data-go="pf">Профиль</a><a href="#!" data-go="fr">Друзья</a><a href="#!" data-go="lb">Лидерборд</a><a href="#!" data-go="hist">История</a><span class="grow"></span><a class="btn" id="dl">Скачать оверлей</a><button id="auth">Войти через Steam</button></nav>
 <header id="top"><img id="ava" alt="" hidden><div><h1 id="nick">Sakura</h1><div id="myid">Трекер рейтинга Dota 2</div></div></header>
@@ -260,7 +285,7 @@ body{padding-bottom:70px}h2{margin-bottom:8px}.card{margin-top:12px}
 <label>Шрифт <select data-k="font"><option value="system-ui">Системный</option><option value="'Ruslan Display', serif">Готический</option><option value="'Pixelify Sans', monospace">Майнкрафт</option><option value="Forum, serif">Dota 2</option><option value="Verdana">Verdana</option><option value="Georgia">Georgia</option><option value="Consolas, monospace">Моноширинный</option></select></label>
 <label>Размер шрифта <input type="range" min="13" max="20" data-k="size"></label>
 <label>Ширина страницы <input type="range" min="480" max="1100" step="20" data-k="width"></label>
-<label><span>Свой фон<small>Картинка, GIF или видео до 10 секунд</small></span><input type="file" id="file" accept="image/*,video/mp4,video/webm"><span class="pickfile">Выбрать файл</span></label>
+<label><span>Свой фон<small id="fileinfo">Картинка, GIF или видео до 20 секунд</small></span><input type="file" id="file" accept="image/*,video/*"><span class="pickfile">Выбрать файл</span></label>
 <label>Анимации <input type="checkbox" id="anim" checked></label>
 <div class="actions"><button id="noimg">Убрать фон</button> <button id="reset">Сбросить всё</button></div>
 </div>
@@ -357,9 +382,13 @@ call("me");
 setInterval(() => { if (!document.hidden) call("me"); }, 30000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) call("me"); });
 
-const BASE = { bg: "#07050c", fg: "#ece8f6", accent: "#8b5cf6", font: "system-ui", size: 16, width: 1100, image: "" };
+const BASE = { bg: "#0d0a1a", fg: "#f0ecff", accent: "#8b5cf6", font: "system-ui", size: 16, width: 1100, image: "" };
 let look = { ...BASE };
 try { Object.assign(look, JSON.parse(store.getItem("sakura-look"))); } catch {}
+// сохранённые старые темы переводим на новые
+const OLD = { "#07050c#8b5cf6": ["#0d0a1a","#f0ecff","#8b5cf6"], "#140a24#a855f7": ["#0d0a1a","#f0ecff","#8b5cf6"], "#130810#d9468f": ["#10070f","#ffeef6","#d9468f"], "#050814#5b5ff0": ["#060a17","#e8efff","#4f6ef7"] };
+const moved = OLD[look.bg + look.accent];
+if (moved) [look.bg, look.fg, look.accent] = moved;
 
 function applyLook() {
   const b = document.body.style;
@@ -370,6 +399,7 @@ function applyLook() {
   b.fontSize = look.size + "px";
   b.maxWidth = look.width + "px";
   b.setProperty("--accent", look.accent);
+  b.setProperty("--bg", look.bg);
   const root = document.documentElement.style;
   const shade = look.bg + "bb";
   root.background = look.image
@@ -428,8 +458,8 @@ async function extras(id, games) {
   } catch { $("tstats").textContent = "Тренды пока недоступны"; }
 }
 
-const THEMES = [["Ночная сакура","#07050c","#ece8f6","#8b5cf6"],["Аметист","#140a24","#f1e9ff","#a855f7"],["Цветение","#130810","#ffeaf4","#d9468f"],["Полночь","#050814","#e6ebff","#5b5ff0"]];
-const COLORS = [["Фиолетовый","#8b5cf6"],["Пурпурный","#a21caf"],["Розовый","#d9468f"],["Индиго","#5b5ff0"],["Вишнёвый","#be123c"]];
+const THEMES = [["Ёдзакура","#10070f","#ffeef6","#d9468f"],["Глициния","#0d0a1a","#f0ecff","#8b5cf6"],["Алая умэ","#12070a","#ffecef","#e11d62"],["Лунный сад","#060a17","#e8efff","#4f6ef7"]];
+const COLORS = [["Глициния","#8b5cf6"],["Пурпурный","#a21caf"],["Сакура","#d9468f"],["Алый","#e11d62"],["Лунный","#4f6ef7"],["Бирюзовый","#0d9488"]];
 function swatch(box, label, color, values, dot) {
   const b = el("button", dot ? "" : label, dot ? "dot" : "");
   b.title = label; b.setAttribute("aria-label", label);
@@ -442,7 +472,12 @@ function mark() {
   document.querySelectorAll(".pick button").forEach((b) =>
     b.classList.toggle("on", Object.entries(b.values).every(([k, v]) => look[k] === v)));
 }
-THEMES.forEach(([name, bg, fg, accent]) => swatch("themes", name, `linear-gradient(135deg, ${accent}, ${bg})`, { bg, fg, accent }));
+THEMES.forEach(([name, bg, fg, accent]) => {
+  swatch("themes", name, `radial-gradient(circle at 90% 0, ${accent}55, transparent 65%), ${bg}`, { bg, fg, accent });
+  const card = $("themes").lastChild;
+  card.classList.add("theme");
+  card.style.setProperty("--t", accent);
+});
 COLORS.forEach(([name, accent]) => swatch("colors", name, accent, { accent }, true));
 $("reset").addEventListener("click", mark);
 mark();
@@ -518,6 +553,7 @@ function showMedia(file) {
   if (video) Object.assign(m, { muted: true, loop: true, autoplay: true, playsInline: true });
   m.src = URL.createObjectURL(file);
   document.body.prepend(m);
+  if (video) m.play().catch(() => {});
 }
 async function gifSeconds(file) {
   const b = new Uint8Array(await file.arrayBuffer());
@@ -545,15 +581,18 @@ function videoSeconds(file) {
 $("file").onchange = async () => {
   const file = $("file").files[0];
   if (!file) return;
+  const info = $("fileinfo");
+  info.textContent = "Загружаю…";
   try {
     if (file.size > 30e6) throw new Error("Файл больше 30 МБ");
     const sec = file.type.startsWith("video/") ? await videoSeconds(file)
       : file.type === "image/gif" ? await gifSeconds(file) : 0;
-    if (!(sec <= 10.05)) throw new Error("GIF или видео должны быть не длиннее 10 секунд");
+    if (!(sec <= 20.05)) throw new Error("GIF или видео должны быть не длиннее 20 секунд");
     showMedia(file);
-    $("msg").textContent = "";
+    info.textContent = "Фон установлен: " + file.name;
     await db("readwrite", (s) => s.put(file, "bg"));
-  } catch (e) { $("msg").textContent = e?.message || "Не удалось открыть или сохранить файл"; }
+  } catch (e) { info.textContent = e?.message || "Этот файл не открывается. Для видео подойдут MP4 (H.264) и WebM"; }
+  $("file").value = "";
 };
 const clearMedia = () => { showMedia(null); $("file").value = ""; db("readwrite", (s) => s.delete("bg")).catch(() => {}); };
 $("noimg").onclick = clearMedia;
