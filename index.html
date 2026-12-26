@@ -216,6 +216,30 @@ body{padding-bottom:70px}h2{margin-bottom:8px}.card{margin-top:12px}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .stats>div{padding:22px 6px}
 @media(max-width:700px){.cols .card:first-child{grid-template-columns:1fr}#donut,.stats{grid-column:1!important;grid-row:auto!important}}
+#msg{margin:6px 0 0;font-size:.8em;opacity:.7;text-align:right}
+/* оценка по медали */
+#mmr.est::before{content:"≈";opacity:.6}
+/* уровни Dota Plus */
+.lvlbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:8px;padding:6px;background:#ffffff0d;border:1px solid #ffffff1f;font-size:.85em}
+.lvlbtn img{width:24px;height:24px}
+.lvlgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:8px;animation:popin .25s ease both}
+.lvlgrid .lvl{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;background:#ffffff0a;font-size:.7em}
+.lvlgrid .lvl img{width:24px;height:24px}
+.lvlgrid .lvl:hover{background:var(--accent)}
+/* кастомизация */
+#pf details{max-width:none}
+#pf summary{list-style:none;width:max-content;margin:0 auto;padding:10px 26px;border-radius:30px;background:color-mix(in srgb,var(--accent) 22%,transparent);border:1px solid var(--accent)}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:16px}
+.set>.box,.set>label{box-sizing:border-box;padding:14px 16px;border-radius:14px;border:1px solid #ffffff14;background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 10%,transparent),#ffffff05);animation:popin .35s ease both}
+.set .box p{margin:0 0 10px;opacity:.7;font-size:.85em}
+.set>label{min-height:72px;gap:12px;flex-wrap:wrap}
+.set select,.set input[type=range]{width:100%;max-width:200px}
+#themes{display:grid;grid-template-columns:1fr 1fr}
+#themes button{height:58px;border-radius:12px;font-size:.85em}
+#colors .dot{width:40px;height:40px;transition:scale .2s}#colors .dot:hover{scale:1.2}
+#colors .dot.on{box-shadow:0 0 14px var(--accent)}
+.actions{grid-column:1/-1;display:flex;justify-content:center;gap:10px}
+.actions button{margin:0!important}
 </style>
 <nav><b><span class="flower">✿</span> Sakura</b><a href="#!" data-go="top">Обзор</a><a href="#!" data-go="pf">Профиль</a><a href="#!" data-go="fr">Друзья</a><a href="#!" data-go="lb">Лидерборд</a><a href="#!" data-go="hist">История</a><span class="grow"></span><a class="btn" id="dl">Скачать оверлей</a><button id="auth">Войти через Steam</button></nav>
 <header id="top"><img id="ava" alt="" hidden><div><h1 id="nick">Sakura</h1><div id="myid">Трекер рейтинга Dota 2</div></div></header>
@@ -229,15 +253,17 @@ body{padding-bottom:70px}h2{margin-bottom:8px}.card{margin-top:12px}
 <div class="card c"><h2>Последний матч</h2><div id="lm">Нет данных</div></div>
 <div class="card c" id="pf"><h2>Мой профиль</h2><div id="pfinfo">Войдите через Steam, чтобы увидеть профиль.</div>
 <div id="fav"></div>
-<details><summary>Кастомизация</summary>
-<p>Тема</p><div class="pick" id="themes"></div>
-<p>Цвет кнопок и акцентов</p><div class="pick" id="colors"></div>
+<details><summary>✿ Кастомизация</summary>
+<div class="set">
+<div class="box"><p>Тема</p><div class="pick" id="themes"></div></div>
+<div class="box"><p>Цвет кнопок и акцентов</p><div class="pick" id="colors"></div></div>
 <label>Шрифт <select data-k="font"><option value="system-ui">Системный</option><option value="'Ruslan Display', serif">Готический</option><option value="'Pixelify Sans', monospace">Майнкрафт</option><option value="Forum, serif">Dota 2</option><option value="Verdana">Verdana</option><option value="Georgia">Georgia</option><option value="Consolas, monospace">Моноширинный</option></select></label>
 <label>Размер шрифта <input type="range" min="13" max="20" data-k="size"></label>
 <label>Ширина страницы <input type="range" min="480" max="1100" step="20" data-k="width"></label>
 <label><span>Свой фон<small>Картинка, GIF или видео до 10 секунд</small></span><input type="file" id="file" accept="image/*,video/mp4,video/webm"><span class="pickfile">Выбрать файл</span></label>
 <label>Анимации <input type="checkbox" id="anim" checked></label>
-<button id="noimg">Убрать фон</button> <button id="reset">Сбросить всё</button>
+<div class="actions"><button id="noimg">Убрать фон</button> <button id="reset">Сбросить всё</button></div>
+</div>
 </details></div>
 <div class="card" id="fr"><h2>Друзья</h2><input id="fid" type="number" placeholder="ID друга"> <button id="add">Добавить</button><div id="friends"></div></div>
 <div class="card" id="lb"><h2>Лидерборд за 7 дней</h2><small>Оценка: +25 за победу, −25 за поражение</small><div id="board"></div></div>
@@ -289,7 +315,8 @@ async function call(route, body) {
     const d = await r.json();
     if (!r.ok) throw new Error(d.error);
     render(d);
-    $("msg").textContent = "";
+    $("msg").textContent = "● Обновлено в " + new Date().toLocaleTimeString("ru");
+    askRefresh(d.user.id);
   } catch (e) { $("msg").textContent = e.message || "Нет связи с сервером"; }
 }
 
@@ -309,7 +336,10 @@ function render(d) {
   $("nick").textContent = d.user.name;
   $("ava").src = d.user.avatar || ""; $("ava").hidden = !d.user.avatar;
   extras(d.user.id, d.games);
-  countUp(d.mmr);
+  const guess = d.mmr === null ? medalMmr(d.user.rank) : null;
+  countUp(d.mmr ?? guess);
+  $("mmr").classList.toggle("est", guess !== null);
+  $("val").placeholder = guess === null ? "Уточнить MMR" : "Ваш точный MMR";
   const g = d.games[0];
   $("last").textContent = g ? (g.exact === null ? "≈" : "") + signed(g.delta) : "";
   $("last").className = g ? (g.win ? "win" : "loss") : "";
@@ -323,7 +353,9 @@ function render(d) {
 $("save").onclick = () => $("val").value && call("mmr", { mmr: Number($("val").value) });
 $("add").onclick = () => $("fid").value && call("friend", { id: Number($("fid").value) });
 call("me");
-setInterval(() => call("me"), 60000);
+// «живое» обновление: каждые 30 секунд и сразу при возврате на вкладку
+setInterval(() => { if (!document.hidden) call("me"); }, 30000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) call("me"); });
 
 const BASE = { bg: "#07050c", fg: "#ece8f6", accent: "#8b5cf6", font: "system-ui", size: 16, width: 1100, image: "" };
 let look = { ...BASE };
@@ -452,7 +484,7 @@ function profile(d) {
   matches.append(el("small", "Победы / поражения"), score);
   $("pfinfo").replaceChildren(img, el("h3", u.name), el("span", "ID " + u.id, "idpill"),
     tile("Ранг", rankName(u.rank)),
-    tile("MMR", d.mmr ?? "—"),
+    tile("MMR", d.mmr ?? (medalMmr(u.rank) === null ? "—" : "≈" + medalMmr(u.rank))),
     tile("За 7 дней", me ? signed(me.gain) : "—", me && me.gain < 0 ? "loss" : "win"),
     tile("Место в топе", me ? `${place + 1} из ${d.board.length}` : "—"),
     matches,
@@ -567,6 +599,7 @@ document.querySelectorAll("[data-go]").forEach((a) => a.addEventListener("click"
 freshen();
 
 let favFor, favStats;
+const PLUS_FILES = { "Бронза": "bronze", "Серебро": "silver", "Золото": "gold", "Платина": "platinum", "Мастер": "master", "Грандмастер": "grandmaster" };
 // уровень Dota Plus: с какого уровня начинается тир и его цвет
 const PLUS = [[30,"Грандмастер","#e0527a"],[25,"Мастер","#8b5cf6"],[18,"Платина","#4fa3c7"],[12,"Золото","#d4a437"],[6,"Серебро","#8f9aa6"],[1,"Бронза","#a5714a"],[0,"Уровень не указан","#4a4360"]];
 function plusPicker(key, hero, card, badge) {
@@ -598,8 +631,31 @@ function plusPicker(key, hero, card, badge) {
     paint(all[key]);
   };
   paint(Number(select.value));
+  // выбор уровня значками вместо системного списка
+  const art = (level) => {
+    const i = new Image();
+    i.alt = "";
+    i.src = PLUS_FILES[PLUS.find(([min]) => level >= min)[1]] + ".png";
+    return i;
+  };
+  const toggle = el("button", "", "lvlbtn"), grid = el("div", "", "lvlgrid");
+  grid.hidden = true;
+  const caption = () => {
+    const v = Number(select.value);
+    toggle.replaceChildren(...(v ? [art(v)] : []), el("span", v ? "Изменить уровень" : "Выбрать уровень"));
+  };
+  toggle.onclick = () => (grid.hidden = !grid.hidden);
+  for (let i = 1; i <= 30; i++) {
+    const b = el("button", "", "lvl");
+    b.title = `${PLUS.find(([min]) => i >= min)[1]}, уровень ${i}`;
+    b.append(art(i), el("span", i));
+    b.onclick = () => { select.value = i; select.onchange(); grid.hidden = true; caption(); };
+    grid.append(b);
+  }
+  caption();
+  select.hidden = true;
   const box = el("div");
-  box.append(title, select);
+  box.append(title, select, toggle, grid);
   return box;
 }
 async function favorites(id) {
@@ -777,5 +833,20 @@ function wheel(list, heroes) {
   total();
   root.append(big, small);
   box.replaceChildren(root);
+}
+
+// просим OpenDota поискать новые матчи, не чаще раза в минуту
+let askedAt = 0;
+function askRefresh(id) {
+  if (Date.now() - askedAt < 60000) return;
+  askedAt = Date.now();
+  fetch(`https://api.opendota.com/api/players/${id}/refresh`, { method: "POST" }).catch(() => {});
+}
+
+// примерный MMR по медали (таблица игроков, Valve её не публикует)
+function medalMmr(tier) {
+  const major = Math.floor((tier || 0) / 10), star = (tier || 0) % 10;
+  if (!major || major > 7 || !star) return null;
+  return major < 7 ? (major - 1) * 770 + (star - 1) * 154 + 77 : 4620 + (star - 1) * 200 + 100;
 }
 </script></html>

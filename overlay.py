@@ -25,6 +25,8 @@ data = {"rank": 0, "mmr": None, "delta": None, "status": "Загрузка…"}
 session = {}  # id матча -> (победа, рейтинговый)
 icons, jobs = {}, queue.Queue()
 busy = False
+asked_at = 0
+ranks = {}  # id -> (когда спросили, ранг)
 
 
 def save():
@@ -76,11 +78,16 @@ def medal(rank):
 def fetch(uid):
     result = {"uid": uid, "status": ""}
     try:
-        try:
-            get(f"{OD}{uid}/refresh", post=True)  # просим OpenDota обновить историю
-        except OSError:
-            pass
-        result["rank"] = json.loads(get(f"{OD}{uid}")).get("rank_tier") or 0
+        global asked_at
+        if time.time() - asked_at > 60:  # не чаще раза в минуту просим OpenDota найти новые матчи
+            asked_at = time.time()
+            try:
+                get(f"{OD}{uid}/refresh", post=True)
+            except OSError:
+                pass
+        if time.time() - ranks.get(uid, (0, 0))[0] > 600:  # ранг меняется редко
+            ranks[uid] = (time.time(), json.loads(get(f"{OD}{uid}")).get("rank_tier") or 0)
+        result["rank"] = ranks[uid][1]
         result["matches"] = json.loads(get(f"{OD}{uid}/matches?limit=20"))
         try:
             medal(result["rank"])
@@ -96,6 +103,14 @@ def fetch(uid):
     except (OSError, ValueError) as e:
         result["status"] = "Сайт: " + reason(e)
     jobs.put(result)
+
+
+def medal_mmr(rank):
+    """Примерный MMR по медали, пока свой не введён на сайте."""
+    major, star = rank // 10, rank % 10
+    if not 1 <= major <= 7 or not star:
+        return None
+    return (major - 1) * 770 + (star - 1) * 154 + 77 if major < 7 else 4620 + (star - 1) * 200 + 100
 
 
 def font(size):
@@ -143,7 +158,8 @@ def render():
         text(46, 44, "?", 24, anchor="mm")
 
     mmr = data["mmr"]
-    text(92, 33, "MMR ?" if mmr is None else str(mmr), 32)
+    guess = medal_mmr(rank)
+    text(92, 33, str(mmr) if mmr is not None else f"≈{guess}" if guess else "MMR ?", 32)
     name = MEDALS[min(rank // 10, 8)] + (f" {rank % 10}" if rank % 10 else "")
     text(93, 62, data["status"] or name, 12, RED if data["status"] else s["accent"])
     last = data["delta"]
@@ -190,7 +206,7 @@ def refresh():
 
 def tick():
     refresh()
-    root.after(60000, tick)
+    root.after(30000, tick)
 
 
 def poll():
