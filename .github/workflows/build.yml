@@ -1,0 +1,20 @@
+name: build-overlay
+on:
+  workflow_dispatch:
+  push:
+    paths: [overlay.py, .github/workflows/build.yml]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow pyinstaller
+      - run: pyinstaller --onefile --windowed --name SakuraOverlay overlay.py
+      - run: gh release create v${{ github.run_number }} dist/SakuraOverlay.exe --title SakuraOverlay --notes "Оверлей"
+        env:
+          GH_TOKEN: ${{ github.token }}
