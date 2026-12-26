@@ -370,6 +370,18 @@ body.noanim{transition:none}
   #discord{width:44px;height:44px;right:10px;bottom:10px}
 }
 .match .tag{padding:2px 0;text-align:center;font-size:.8em}
+/* статистика за год */
+#year h2{margin:18px 0 8px}
+.ysum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ysum div,.mate{border-radius:12px;border:1px solid #ffffff12;background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 12%,transparent),#ffffff07 60%)}
+.ysum div{padding:10px 4px}.ysum b{display:block;font-size:1.4em}.ysum small{opacity:.65}
+.mates{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:8px}
+.mate{display:flex;align-items:center;gap:10px;padding:10px 12px;color:inherit;text-decoration:none;text-align:left;transition:transform .2s,border-color .2s}
+.mate:hover{transform:translateY(-3px);border-color:var(--accent)}
+.mate img{width:44px;height:44px;border-radius:50%;border:2px solid var(--accent);flex:none}
+.mate div{flex:1;min-width:0}.mate b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mate small{opacity:.65}.place{font-size:.75em;white-space:nowrap;color:var(--accent);filter:brightness(1.4)}
+@media(max-width:480px){.ysum{grid-template-columns:1fr 1fr}}
 </style>
 <nav><b><span class="flower">✿</span> Sakura</b><a href="#!" data-go="top">Обзор</a><a href="#!" data-go="pf">Профиль</a><a href="#!" data-go="fr">Друзья</a><a href="#!" data-go="lb">Лидерборд</a><a href="#!" data-go="hist">История</a><span class="grow"></span><a class="btn" id="dl">Скачать оверлей</a><button id="auth">Войти через Steam</button></nav>
 <header id="top"><img id="ava" alt="" hidden><div><h1 id="nick">Sakura</h1><div id="myid">Трекер рейтинга Dota 2</div></div></header>
@@ -382,6 +394,7 @@ body.noanim{transition:none}
 <div class="card c lmcard"><h2>Последний матч</h2><div id="lm">Нет данных</div></div>
 </div>
 <div class="card c" id="pf"><h2>Мой профиль</h2><div id="pfinfo">Войдите через Steam, чтобы увидеть профиль.</div>
+<div id="year"></div>
 <div id="fav"></div>
 <details><summary>✿ Кастомизация</summary>
 <div class="set">
@@ -626,6 +639,7 @@ setAnim(animSaved !== "0");
 
 function profile(d) {
   favorites(d.user.id);
+  yearStats(d.user.id);
   const u = d.user, place = d.board.findIndex((x) => x.id === u.id), me = d.board[place];
   const img = el("img"); img.src = u.avatar || ""; img.alt = "";
   const link = el("a", "Открыть профиль Steam", "btn");
@@ -654,6 +668,43 @@ function profile(d) {
 const ADMINS = [1213894963]; // ID Dota, у которых в профиле значок Admin
 function adminBadge(id) {
   return ADMINS.includes(id) ? [el("span", "♛ Admin", "admin")] : [];
+}
+// статистика за 365 дней и три самых частых тиммейта; обновляется раз в 10 минут
+let yearFor, yearAt = 0;
+async function yearStats(id) {
+  if (yearFor === id && Date.now() - yearAt < 600000) return;
+  yearFor = id; yearAt = Date.now();
+  try {
+    const get = async (p) => { const r = await fetch(OD + p); if (!r.ok) throw new Error(); return r.json(); };
+    // significant=0 учитывает все режимы, включая Turbo
+    const [wl, peers] = await Promise.all([
+      get(`/players/${id}/wl?date=365&significant=0`),
+      get(`/players/${id}/peers?date=365&significant=0`),
+    ]);
+    const rate = (win, games) => (games ? Math.round((100 * win) / games) + " %" : "—");
+    const total = wl.win + wl.lose;
+    const sum = el("div", "", "ysum");
+    for (const [value, label] of [[total, "Матчей за год"], [wl.win, "Win"], [wl.lose, "Lose"], [rate(wl.win, total), "Винрейт"]]) {
+      const box = el("div"); box.append(el("b", value), el("small", label)); sum.append(box);
+    }
+    const mates = peers.filter((x) => x.with_games > 0).sort((a, b) => b.with_games - a.with_games).slice(0, 3);
+    const list = el("div", "", "mates");
+    mates.forEach((x, i) => {
+      const card = el("a", "", "mate"), img = el("img"), info = el("div");
+      card.href = "https://www.opendota.com/players/" + x.account_id;
+      card.target = "_blank"; card.rel = "noopener";
+      img.src = x.avatarfull || x.avatar || ""; img.alt = "";
+      info.append(el("b", x.personaname || "Скрытый игрок"),
+        el("small", `Вместе: ${x.with_games} · Винрейт: ${rate(x.with_win, x.with_games)}`));
+      card.append(img, info, el("span", i ? "#" + (i + 1) : "★ Лучший", "place"));
+      list.append(card);
+    });
+    $("year").replaceChildren(el("h2", "За год"), sum, el("h2", "Лучшие тиммейты"),
+      mates.length ? list : el("p", "Пока нет матчей с одними и теми же игроками"));
+  } catch {
+    yearFor = null;
+    if (!$("year").children.length) $("year").textContent = "Статистика за год пока недоступна";
+  }
 }
 // без входа лидерборд тоже виден
 if (!token) fetch(API + "/board").then((r) => r.json())
