@@ -112,12 +112,12 @@ body{padding-bottom:90px}
 .mini{width:64px;height:36px;border-radius:5px;object-fit:cover}
 .big{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;margin-bottom:8px}
 div.mini,div.big{display:grid;place-items:center;background:#2a2140}
-.match{display:grid;grid-template-columns:64px 28px 90px 56px 1fr 40px 84px;gap:12px;align-items:center;padding:8px 10px;border-radius:8px;margin-bottom:4px;background:#ffffff08;border-left:3px solid #4ade80;transition:background-color .2s,transform .2s}
+.match{display:grid;grid-template-columns:64px 46px 90px 56px 1fr 40px 84px;gap:12px;align-items:center;padding:8px 10px;border-radius:8px;margin-bottom:4px;background:#ffffff08;border-left:3px solid #4ade80;transition:background-color .2s,transform .2s}
 .match.lost{border-left-color:#fb7185}
 .match:hover{background:#ffffff14;transform:translateX(4px)}
 .match small{opacity:.65}.match .when{text-align:right}.match .when small{display:block}
 .fresh .match{animation:slide .45s ease both}
-@media(max-width:640px){.match{grid-template-columns:64px 28px 1fr 40px 76px}.match .party,.match .mmrd{display:none}}
+@media(max-width:640px){.match{grid-template-columns:64px 46px 1fr 40px 76px}.match .party,.match .mmrd{display:none}}
 #lm video{width:100%;max-height:280px;object-fit:contain}
 .fav .tier.art{background:none;clip-path:none;width:52px;height:52px}.tier img{width:100%;height:100%}
 #pfinfo .btn{display:inline-block}#pfinfo p{margin:8px 0}
@@ -333,6 +333,43 @@ body:not(.auth) #pfinfo::before{content:none}
 /* красный неон */
 .admin{display:inline-block;margin-left:10px;padding:1px 10px;border:1px solid #ff2b4a;border-radius:20px;font-size:.55em;vertical-align:middle;white-space:nowrap;color:#ffd5da;text-shadow:0 0 4px #ff2b4a,0 0 10px #ff2b4a,0 0 18px #ff0033;box-shadow:0 0 8px #ff2b4a,inset 0 0 8px #ff2b4a80;animation:neon 2s ease-in-out infinite alternate}
 @keyframes neon{to{box-shadow:0 0 16px #ff2b4a,inset 0 0 10px #ff2b4aaa;filter:brightness(1.2)}}
+/* плавное изменение размера страницы */
+body{transition:max-width .45s cubic-bezier(.4,0,.2,1),font-size .3s ease}
+body.noanim{transition:none}
+.set input[type=range]{appearance:none;-webkit-appearance:none;height:28px;background:transparent;touch-action:pan-y}
+.set input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:#ffffff22}
+.set input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-7px;border-radius:50%;background:var(--accent);border:3px solid #fff;transition:transform .2s,box-shadow .2s}
+.set input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:#ffffff22}
+.set input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--accent);border:3px solid #fff;transition:transform .2s,box-shadow .2s}
+.set input[type=range]:hover::-webkit-slider-thumb,.set input[type=range]:active::-webkit-slider-thumb{transform:scale(1.25);box-shadow:0 0 12px var(--accent)}
+/* телефоны */
+@media(max-width:640px){
+  body{padding:0 8px 90px}
+  nav{gap:8px;row-gap:8px;padding:10px 0}
+  nav b{font-size:1.25em}
+  nav .grow{order:1}
+  nav #auth{order:2;padding:7px 12px;font-size:.85em}
+  nav #dl{display:none}
+  nav::after{content:"";order:3;width:100%}
+  nav a[data-go]{order:4;flex:1 0 auto;text-align:center;padding:8px 0;font-size:clamp(11px,3.3vw,15px)}
+  input,select{font-size:16px}
+  .card{padding:10px}
+  #trend{grid-template-columns:repeat(6,1fr);gap:5px}
+  #trend .tag{padding:1px 6px;font-size:.8em}
+  .stats>div{padding:12px 4px}
+  .match{grid-template-columns:52px 40px minmax(0,1fr) 30px auto;gap:7px;padding:7px 6px;white-space:nowrap}
+  .match .mini{width:52px;height:30px}
+  .match .rk.small{width:30px;height:30px}
+  #board .row,#friends .row{padding:10px;gap:8px}
+  .row>.rk+span{display:none}
+  .row .grow{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #fid{box-sizing:border-box;width:calc(100% - 135px)}
+  header{flex-wrap:nowrap;gap:10px;padding:8px 10px}header>div{min-width:0;gap:4px 8px}header h1{font-size:1.25em;overflow-wrap:anywhere}
+  #ava{flex:none}
+  .set>label:has([data-k="width"]){display:none}
+  #discord{width:44px;height:44px;right:10px;bottom:10px}
+}
+.match .tag{padding:2px 0;text-align:center;font-size:.8em}
 </style>
 <nav><b><span class="flower">✿</span> Sakura</b><a href="#!" data-go="top">Обзор</a><a href="#!" data-go="pf">Профиль</a><a href="#!" data-go="fr">Друзья</a><a href="#!" data-go="lb">Лидерборд</a><a href="#!" data-go="hist">История</a><span class="grow"></span><a class="btn" id="dl">Скачать оверлей</a><button id="auth">Войти через Steam</button></nav>
 <header id="top"><img id="ava" alt="" hidden><div><h1 id="nick">Sakura</h1><div id="myid">Трекер рейтинга Dota 2</div></div></header>
@@ -351,8 +388,8 @@ body:not(.auth) #pfinfo::before{content:none}
 <div class="box"><p>Тема</p><div class="pick" id="themes"></div></div>
 <div class="box"><p>Цвет кнопок и акцентов</p><div class="pick" id="colors"></div></div>
 <label>Шрифт <select data-k="font"><option value="system-ui">Системный</option><option value="'Ruslan Display', serif">Готический</option><option value="'Pixelify Sans', monospace">Майнкрафт</option><option value="Forum, serif">Dota 2</option><option value="Verdana">Verdana</option><option value="Georgia">Georgia</option><option value="Consolas, monospace">Моноширинный</option></select></label>
-<label>Размер шрифта <input type="range" min="13" max="20" data-k="size"></label>
-<label>Ширина страницы <input type="range" min="480" max="1100" step="20" data-k="width"></label>
+<label>Размер шрифта <input type="range" min="13" max="20" step="any" data-k="size"></label>
+<label>Ширина страницы <input type="range" min="480" max="1100" step="any" data-k="width"></label>
 <label><span>Свой фон<small id="fileinfo">Картинка, GIF или видео до 20 секунд</small></span><input type="file" id="file" accept="image/*,video/*"><span class="pickfile">Выбрать файл</span></label>
 <label>Анимации <input type="checkbox" id="anim" checked></label>
 <div class="actions"><button id="noimg">Убрать фон</button> <button id="reset">Сбросить всё</button></div>
@@ -380,7 +417,6 @@ const MEDALS = [["Нет ранга","#59636f"],["Herald","#7d8b5a"],["Guardian"
 const medal = (t) => MEDALS[Math.floor((t || 0) / 10)] || MEDALS[0];
 const rankName = (t) => medal(t)[0] + (t % 10 ? " " + (t % 10) : "");
 const signed = (n) => (n > 0 ? "+" : "") + n;
-const plural = (n, one, few, many) => n + " " + ({ one, few }[new Intl.PluralRules("ru").select(n)] || many);
 const el = (tag, text, cls) => Object.assign(document.createElement(tag), { textContent: text ?? "", className: cls || "" });
 $("dl").href = EXE;
 
@@ -438,7 +474,7 @@ function render(d) {
   $("last").textContent = g ? (g.exact === null ? "≈" : "") + signed(g.delta) : "";
   $("last").className = g ? (g.win ? "win" : "loss") : "";
   const w = d.games.filter((x) => x.win).length, n = d.games.length;
-  $("stats").textContent = n ? `Матчей: ${n}. ${plural(w, "победа", "победы", "побед")}, ${plural(n - w, "поражение", "поражения", "поражений")}, ${Math.round(100 * w / n)}%` : "Матчей нет: включите общедоступную историю матчей в Dota 2";
+  $("stats").textContent = n ? `Матчей: ${n}. Win: ${w}, Lose: ${n - w}, ${Math.round(100 * w / n)}%` : "Матчей нет: включите общедоступную историю матчей в Dota 2";
   $("myid").textContent = "ID " + d.user.id;
   profile(d);
   $("board").replaceChildren(...d.board.map((u, i) => person(u, i + 1)));
@@ -482,7 +518,18 @@ function saveLook() {
   try { store.setItem("sakura-look", JSON.stringify(look)); }
   catch { $("msg").textContent = "Настройки не сохранились: не хватает места в браузере"; }
 }
-document.querySelectorAll("[data-k]").forEach((i) => (i.oninput = () => { look[i.dataset.k] = i.value; saveLook(); }));
+const STEP = { size: 1, width: 20 };
+document.querySelectorAll("[data-k]").forEach((i) => {
+  const k = i.dataset.k, step = STEP[k];
+  const apply = (value) => { look[k] = value; saveLook(); };
+  if (!step) { i.oninput = () => apply(i.value); return; }
+  const snap = (v) => Math.min(+i.max, Math.max(+i.min, Math.round(v / step) * step));
+  i.onchange = () => apply(snap(i.value));
+  i.onkeydown = (e) => {
+    const dir = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key];
+    if (dir) { e.preventDefault(); apply(snap(+look[k] + dir * step)); }
+  };
+});
 $("reset").onclick = () => { look = { ...BASE }; $("file").value = ""; saveLook(); };
 applyLook();
 
@@ -519,13 +566,13 @@ async function extras(id, games) {
     $("tstats").replaceChildren(
       stat(pct(party.filter((m) => m.party_size > 1).length, party.length), "В группе"),
       stat(pct(list.filter((m) => m.lobby_type === 7).length, list.length), "Рейтинговые"),
-      stat(Math.round(rate * 100) + " %", "Побед"),
+      stat(Math.round(rate * 100) + " %", "Win"),
       stat(((sum("kills") + sum("assists")) / Math.max(1, sum("deaths"))).toFixed(1), "Средний KDA"));
     wheel(list, heroes);
     $("trend").replaceChildren(...list.slice(0, 24).map((m) => {
       const d = el("div"), icon = face(heroes[m.hero_id], "mini");
       d.title = icon.title = hero(m);
-      d.append(icon, el("span", won(m) ? "В" : "П", "tag " + (won(m) ? "win" : "loss")));
+      d.append(icon, el("span", won(m) ? "WIN" : "LOSE", "tag " + (won(m) ? "win" : "loss")));
       return d;
     }));
     lastMatch(list[0], heroes[list[0].hero_id], games);
@@ -593,7 +640,7 @@ function profile(d) {
   const score = el("b", "", "score");
   score.append(el("span", won, "win"), el("span", " / "), el("span", d.games.length - won, "loss"));
   const matches = el("p");
-  matches.append(el("small", "Победы / поражения"), score);
+  matches.append(el("small", "Win / Lose"), score);
   const title = el("h3", u.name);
   title.append(...adminBadge(u.id));
   $("pfinfo").replaceChildren(img, title, el("span", "ID " + u.id, "idpill"),
@@ -855,7 +902,7 @@ function history_(list, heroes, games) {
     const when = el("span", "", "when");
     when.append(el("span", Math.floor(m.duration / 60) + ":" + String(m.duration % 60).padStart(2, "0")), el("small", ago(m.start_time)));
     row.append(face(heroes[m.hero_id], "mini"),
-      el("span", win ? "В" : "П", "tag " + (win ? "win" : "loss")),
+      el("span", win ? "WIN" : "LOSE", "tag " + (win ? "win" : "loss")),
       el("span", `${m.kills} / ${m.deaths} / ${m.assists}`),
       el("b", mmrText(m, games), "mmrd " + (win ? "win" : "loss")),
       el("small", !m.party_size ? "" : m.party_size > 1 ? "Группа: " + m.party_size : "Соло", "party"),
@@ -875,7 +922,7 @@ function lastMatch(m, hero, games) {
     video.src = base + ".webm";
     parts.push(video);
   }
-  parts.push(el("span", win ? "ПОБЕДА" : "ПОРАЖЕНИЕ", "tag " + (win ? "win" : "loss")),
+  parts.push(el("span", win ? "WIN" : "LOSE", "tag " + (win ? "win" : "loss")),
     el("p", `${m.kills} / ${m.deaths} / ${m.assists}`),
     el("p", mmr ? "MMR " + mmr : "Без изменения MMR"), el("small", ago(m.start_time)));
   box.replaceChildren(...parts);
@@ -889,7 +936,7 @@ function tilt(card) {
   if (card.dataset.tilt) return;
   card.dataset.tilt = "1";
   card.addEventListener("mousemove", (e) => {
-    if (still()) return;
+    if (still() || matchMedia("(hover: none)").matches) return;
     const r = card.getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
     card.style.transform = `perspective(900px) rotateY(${x * 5}deg) rotateX(${-y * 5}deg)`;
@@ -925,7 +972,7 @@ function wheel(list, heroes) {
   const small = svg("text", { y: 24, "font-size": 12, opacity: 0.7 });
   const total = () => {
     big.textContent = Math.round((100 * list.filter(isWin).length) / list.length) + "%";
-    small.textContent = `побед из ${list.length}`;
+    small.textContent = `win из ${list.length}`;
   };
   let angle = 0;
   Object.values(by).sort((a, b) => b.games - a.games).forEach((x) => {

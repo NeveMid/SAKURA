@@ -171,7 +171,7 @@ def render():
     wins = sum(win for win, _ in session.values())
     total = sum((25 if win else -25) for win, ranked in session.values() if ranked)
     text(18, 98, f"Матчей: {len(session)}", 13)
-    text(18, 114, f"Побед {wins}  ·  поражений {len(session) - wins}", 11)
+    text(18, 114, f"Win {wins}  ·  Lose {len(session) - wins}", 11)
     text(272, 96, "≈" + signed(total) if total else "0", 20, color_of(total), "rm")
     text(272, 115, "за сессию", 10, anchor="rm")
 
@@ -239,6 +239,35 @@ def reset_session():
     STARTED = time.time()
     session.clear()
     draw()
+
+
+# ---------- пока открыта Dota 2, оверлей не ловит мышь ----------
+def game_guard():
+    """Клики проходят сквозь оверлей в игру; вне игры его снова можно двигать и настраивать."""
+    import ctypes
+    from ctypes import wintypes
+    user32 = ctypes.windll.user32
+    user32.GetForegroundWindow.restype = user32.GetParent.restype = wintypes.HWND
+    user32.GetParent.argtypes = [wintypes.HWND]
+    user32.GetWindowTextW.argtypes = [wintypes.HWND, wintypes.LPWSTR, ctypes.c_int]
+    user32.GetWindowLongW.argtypes = [wintypes.HWND, ctypes.c_int]
+    user32.SetWindowLongW.argtypes = [wintypes.HWND, ctypes.c_int, wintypes.LONG]
+    GWL_EXSTYLE, LAYERED, TRANSPARENT = -20, 0x80000, 0x20
+
+    def check():
+        title = ctypes.create_unicode_buffer(64)
+        user32.GetWindowTextW(user32.GetForegroundWindow(), title, 64)
+        playing = title.value == "Dota 2"
+        if playing:
+            close_panel()
+        hwnd = user32.GetParent(root.winfo_id())
+        style = user32.GetWindowLongW(hwnd, GWL_EXSTYLE)
+        wanted = style | LAYERED | TRANSPARENT if playing else style & ~TRANSPARENT
+        if wanted != style:
+            user32.SetWindowLongW(hwnd, GWL_EXSTYLE, wanted)
+        root.after(300, check)
+
+    check()
 
 
 # ---------- меню в стиле карточки ----------
@@ -455,6 +484,8 @@ def main():
     draw()
     poll()
     tick()
+    if sys.platform == "win32":
+        game_guard()
     if not s["id"]:
         root.after(300, lambda: open_panel(s["x"] + 40, s["y"] + 80, "id"))
     root.mainloop()
