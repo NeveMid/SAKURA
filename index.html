@@ -206,6 +206,16 @@ body{padding-bottom:70px}h2{margin-bottom:8px}.card{margin-top:12px}
 .noanim *::after,.noanim *::before{animation:none!important}
 @media(prefers-reduced-motion:reduce){*::after,*::before{animation:none!important}}
 .ring{position:fixed;width:26px;height:26px;margin:-13px;border-radius:50%;border:2px solid var(--accent);box-shadow:0 0 12px var(--accent);pointer-events:none;z-index:9}
+/* круг героев */
+#donut{width:100%;max-width:310px;height:auto;aspect-ratio:1;margin:0 auto;background:none;border-radius:0;-webkit-mask:none;mask:none;justify-self:center}
+#donut svg{display:block;width:100%;height:100%}
+#donut .slice{cursor:pointer;transform-origin:0 0;transition:transform .2s,filter .2s}
+#donut .slice:hover{transform:scale(1.04);filter:brightness(1.7)}
+#donut text{fill:currentColor;text-anchor:middle;font-family:var(--title,system-ui)}
+.cols .card:first-child{grid-template-columns:minmax(0,310px) minmax(0,1fr)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stats>div{padding:22px 6px}
+@media(max-width:700px){.cols .card:first-child{grid-template-columns:1fr}#donut,.stats{grid-column:1!important;grid-row:auto!important}}
 </style>
 <nav><b><span class="flower">✿</span> Sakura</b><a href="#!" data-go="top">Обзор</a><a href="#!" data-go="pf">Профиль</a><a href="#!" data-go="fr">Друзья</a><a href="#!" data-go="lb">Лидерборд</a><a href="#!" data-go="hist">История</a><span class="grow"></span><a class="btn" id="dl">Скачать оверлей</a><button id="auth">Войти через Steam</button></nav>
 <header id="top"><img id="ava" alt="" hidden><div><h1 id="nick">Sakura</h1><div id="myid">Трекер рейтинга Dota 2</div></div></header>
@@ -374,7 +384,7 @@ async function extras(id, games) {
       stat(pct(list.filter((m) => m.lobby_type === 7).length, list.length), "Рейтинговые"),
       stat(Math.round(rate * 100) + " %", "Побед"),
       stat(((sum("kills") + sum("assists")) / Math.max(1, sum("deaths"))).toFixed(1), "Средний KDA"));
-    $("donut").style.background = `conic-gradient(var(--accent) ${rate * 360}deg, #3b1638 0)`;
+    wheel(list, heroes);
     $("trend").replaceChildren(...list.slice(0, 16).map((m) => {
       const d = el("div"), icon = face(heroes[m.hero_id], "mini");
       d.title = icon.title = hero(m);
@@ -707,5 +717,65 @@ function tilt(card) {
     card.style.transform = `perspective(900px) rotateY(${x * 5}deg) rotateX(${-y * 5}deg)`;
   });
   card.addEventListener("mouseleave", () => (card.style.transform = ""));
+}
+
+// круг героев: сектор тем больше, чем чаще играли на герое
+function wheel(list, heroes) {
+  const box = $("donut"), key = list.map((m) => m.match_id).join();
+  if (box.dataset.key === key) return;
+  box.dataset.key = key;
+  const svg = (tag, attrs, text) => {
+    const n = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    if (text !== undefined) n.textContent = text;
+    return n;
+  };
+  const point = (r, a) => `${r * Math.sin(a)} ${-r * Math.cos(a)}`;
+  const arc = (r1, r2, a, b) => {
+    b = Math.min(b, a + 6.2829);
+    const big = b - a > Math.PI ? 1 : 0;
+    return `M${point(r2, a)}A${r2} ${r2} 0 ${big} 1 ${point(r2, b)}L${point(r1, b)}A${r1} ${r1} 0 ${big} 0 ${point(r1, a)}Z`;
+  };
+  const by = {};
+  list.forEach((m) => {
+    const x = (by[m.hero_id] ||= { id: m.hero_id, games: 0, wins: 0 });
+    x.games++;
+    if (isWin(m)) x.wins++;
+  });
+  const root = svg("svg", { viewBox: "-160 -160 320 320" });
+  const big = svg("text", { y: 2, "font-size": 30, "font-weight": 700 });
+  const small = svg("text", { y: 24, "font-size": 12, opacity: 0.7 });
+  const total = () => {
+    big.textContent = Math.round((100 * list.filter(isWin).length) / list.length) + "%";
+    small.textContent = `побед из ${list.length}`;
+  };
+  let angle = 0;
+  Object.values(by).sort((a, b) => b.games - a.games).forEach((x) => {
+    const end = angle + (2 * Math.PI * x.games) / list.length, mid = (angle + end) / 2;
+    const hero = heroes[x.hero_id ?? x.id], rate = x.wins / x.games;
+    const color = rate > 0.5 ? "#22c55e" : rate < 0.5 ? "#e11d48" : "#8b8ba0";
+    const g = svg("g", { class: "slice" });
+    g.append(svg("path", { d: arc(100, 155, angle, end), fill: color, "fill-opacity": 0.2, stroke: "#0008" }),
+      svg("path", { d: arc(150, 155, angle, end), fill: color }),
+      svg("title", {}, `${hero?.localized_name || "?"}: ${x.games}`));
+    const size = Math.max(14, Math.min(38, (end - angle) * 90));
+    if (hero?.icon) g.append(svg("image", { href: CDN + hero.icon, width: size, height: size,
+      x: 126 * Math.sin(mid) - size / 2, y: -126 * Math.cos(mid) - size / 2 }));
+    g.addEventListener("mouseenter", () => {
+      big.textContent = Math.round(rate * 100) + "%";
+      small.textContent = `${hero?.localized_name || "?"}: ${x.games}`;
+    });
+    g.addEventListener("mouseleave", total);
+    root.append(g);
+    angle = end;
+  });
+  // внутреннее кольцо: результаты матчей по порядку, начиная с последнего
+  list.forEach((m, i) => {
+    const a = (2 * Math.PI * i) / list.length, b = (2 * Math.PI * (i + 1)) / list.length;
+    root.append(svg("path", { d: arc(78, 90, a + 0.015, b - 0.015), fill: isWin(m) ? "#22c55e" : "#e11d48" }));
+  });
+  total();
+  root.append(big, small);
+  box.replaceChildren(root);
 }
 </script></html>
