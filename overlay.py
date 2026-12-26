@@ -3,7 +3,7 @@ import tkinter as tk
 from tkinter import colorchooser, filedialog, simpledialog
 from PIL import Image, ImageOps, ImageTk
 
-API = "https://ВАШ_ПРОЕКТ.supabase.co/functions/v1/api"  # ЗАПОЛНИТЕ
+API = "https://qqcljsnwdeyybwxanuzu.supabase.co/functions/v1/api"
 CFG = os.path.join(os.getenv("APPDATA", os.path.expanduser("~")), "SakuraOverlay.json")
 MEDALS = ["#59636f", "#7d8b5a", "#8f9aa6", "#4fa39a", "#6fae55",
           "#d0a043", "#8f6fd1", "#4f8fe0", "#d9574a"]
