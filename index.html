@@ -112,12 +112,12 @@ body{padding-bottom:90px}
 .mini{width:64px;height:36px;border-radius:5px;object-fit:cover}
 .big{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;margin-bottom:8px}
 div.mini,div.big{display:grid;place-items:center;background:#2a2140}
-.match{display:grid;grid-template-columns:64px 46px 90px 56px 1fr 40px 84px;gap:12px;align-items:center;padding:8px 10px;border-radius:8px;margin-bottom:4px;background:#ffffff08;border-left:3px solid #4ade80;transition:background-color .2s,transform .2s}
+.match{display:grid;grid-template-columns:64px 30px 90px 56px 1fr 40px 84px;gap:12px;align-items:center;padding:8px 10px;border-radius:8px;margin-bottom:4px;background:#ffffff08;border-left:3px solid #4ade80;transition:background-color .2s,transform .2s}
 .match.lost{border-left-color:#fb7185}
 .match:hover{background:#ffffff14;transform:translateX(4px)}
 .match small{opacity:.65}.match .when{text-align:right}.match .when small{display:block}
 .fresh .match{animation:slide .45s ease both}
-@media(max-width:640px){.match{grid-template-columns:64px 46px 1fr 40px 76px}.match .party,.match .mmrd{display:none}}
+@media(max-width:640px){.match{grid-template-columns:64px 30px 1fr 40px 76px}.match .party,.match .mmrd{display:none}}
 #lm video{width:100%;max-height:280px;object-fit:contain}
 .fav .tier.art{background:none;clip-path:none;width:52px;height:52px}.tier img{width:100%;height:100%}
 #pfinfo .btn{display:inline-block}#pfinfo p{margin:8px 0}
@@ -357,7 +357,7 @@ body.noanim{transition:none}
   #trend{grid-template-columns:repeat(6,1fr);gap:5px}
   #trend .tag{padding:1px 6px;font-size:.8em}
   .stats>div{padding:12px 4px}
-  .match{grid-template-columns:52px 40px minmax(0,1fr) 30px auto;gap:7px;padding:7px 6px;white-space:nowrap}
+  .match{grid-template-columns:52px 28px minmax(0,1fr) 30px auto;gap:7px;padding:7px 6px;white-space:nowrap}
   .match .mini{width:52px;height:30px}
   .match .rk.small{width:30px;height:30px}
   #board .row,#friends .row{padding:10px;gap:8px}
@@ -369,7 +369,10 @@ body.noanim{transition:none}
   .set>label:has([data-k="width"]){display:none}
   #discord{width:44px;height:44px;right:10px;bottom:10px}
 }
-.match .tag{padding:2px 0;text-align:center;font-size:.8em}
+/* значки W и L */
+.tag.win,.tag.loss{display:inline-grid;place-items:center;box-sizing:border-box;width:28px;height:28px;padding:0;border-radius:50%;font-weight:800;font-size:.85em;line-height:1;border:1.5px solid currentColor;background:radial-gradient(circle at 50% 30%,color-mix(in srgb,currentColor 35%,transparent),color-mix(in srgb,currentColor 10%,transparent));box-shadow:0 0 10px color-mix(in srgb,currentColor 45%,transparent),inset 0 0 6px color-mix(in srgb,currentColor 25%,transparent)}
+.tag.win{color:#4ade80}.tag.loss{color:#fb7185}
+#lm .tag{width:44px;height:44px;font-size:1.25em}
 /* статистика за год */
 #year h2{margin:18px 0 8px}
 .ysum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
@@ -585,7 +588,7 @@ async function extras(id, games) {
     $("trend").replaceChildren(...list.slice(0, 24).map((m) => {
       const d = el("div"), icon = face(heroes[m.hero_id], "mini");
       d.title = icon.title = hero(m);
-      d.append(icon, el("span", won(m) ? "WIN" : "LOSE", "tag " + (won(m) ? "win" : "loss")));
+      d.append(icon, el("span", won(m) ? "W" : "L", "tag " + (won(m) ? "win" : "loss")));
       return d;
     }));
     lastMatch(list[0], heroes[list[0].hero_id], games);
@@ -953,7 +956,7 @@ function history_(list, heroes, games) {
     const when = el("span", "", "when");
     when.append(el("span", Math.floor(m.duration / 60) + ":" + String(m.duration % 60).padStart(2, "0")), el("small", ago(m.start_time)));
     row.append(face(heroes[m.hero_id], "mini"),
-      el("span", win ? "WIN" : "LOSE", "tag " + (win ? "win" : "loss")),
+      el("span", win ? "W" : "L", "tag " + (win ? "win" : "loss")),
       el("span", `${m.kills} / ${m.deaths} / ${m.assists}`),
       el("b", mmrText(m, games), "mmrd " + (win ? "win" : "loss")),
       el("small", !m.party_size ? "" : m.party_size > 1 ? "Группа: " + m.party_size : "Соло", "party"),
@@ -973,7 +976,7 @@ function lastMatch(m, hero, games) {
     video.src = base + ".webm";
     parts.push(video);
   }
-  parts.push(el("span", win ? "WIN" : "LOSE", "tag " + (win ? "win" : "loss")),
+  parts.push(el("span", win ? "W" : "L", "tag " + (win ? "win" : "loss")),
     el("p", `${m.kills} / ${m.deaths} / ${m.assists}`),
     el("p", mmr ? "MMR " + mmr : "Без изменения MMR"), el("small", ago(m.start_time)));
   box.replaceChildren(...parts);
