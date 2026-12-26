@@ -51,8 +51,10 @@ def draw():
 
 def fetch(uid):
     try:
-        with urllib.request.urlopen(f"{API}/overlay?id={uid}", timeout=20) as r:
+        with urllib.request.urlopen(f"{API}/overlay?id={uid}", timeout=30) as r:
             jobs.put(json.load(r))
+    except urllib.error.HTTPError as e:
+        jobs.put({"error": "Войдите на сайте" if e.code == 404 else f"Ошибка {e.code}"})
     except Exception:
         jobs.put({"error": "Нет связи"})
 
