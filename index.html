@@ -484,7 +484,7 @@ function plusPicker(key, hero, card, badge) {
       const art = new Image();
       art.alt = name;
       art.onload = () => { if (Number(select.value) === level) { badge.replaceChildren(art); badge.classList.add("art"); } };
-      art.src = `plus/${file}.png`;
+          art.src = `${file}.png`;
     }
     badge.title = title.textContent = level ? `${name}, уровень ${level}` : name;
     card.style.setProperty("--plus", color);
