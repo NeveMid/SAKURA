@@ -1148,4 +1148,88 @@ function medalMmr(tier) {
 #pfinfo .sk-ic.rank{width:64px;height:64px;margin-bottom:4px}
 #pfinfo .sk-ic.rank img{position:absolute;inset:0;border:0;border-radius:0;box-shadow:none}
 </style>
-</html>
+<style>
+.gtags{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:8px;vertical-align:middle}
+.gtag{display:inline-flex;align-items:center;gap:6px;padding:3px 14px;border-radius:30px;font-size:.8em;white-space:nowrap;color:color-mix(in srgb,var(--t) 35%,#fff);border:1px solid var(--t);background:color-mix(in srgb,var(--t) 14%,transparent);box-shadow:0 0 12px color-mix(in srgb,var(--t) 70%,transparent),inset 0 0 8px color-mix(in srgb,var(--t) 35%,transparent);text-shadow:0 0 8px var(--t)}
+#mytags{display:flex;justify-content:center;margin-bottom:10px}
+#tagadmin{margin-top:16px;padding:14px;border-radius:14px;border:1px solid var(--accent)}
+#tagadmin label{display:inline-flex;gap:4px;margin:6px 8px}
+</style>
+<script>
+(() => {
+  const LOOK = { Carry: ["⚔", "#ff9f43"], Mid: ["◎", "#38bdf8"], Offlane: ["⛨", "#a3e635"], Support: ["✚", "#34d399"],
+    "Hard Support": ["✦", "#22d3ee"], "Капитан": ["♛", "#facc15"], Rampage: ["♨", "#ff5a36"], "Вардер": ["◉", "#c084fc"],
+    "Лесник": ["♣", "#4ade80"], "Тиммейт года": ["♥", "#f472b6"] };
+  const name = (t) => `${LOOK[t]?.[0] || ""}\uFE0E ${t}`;
+  let last;
+  const chips = (tags) => {
+    const box = el("span", "", "gtags");
+    box.append(...tags.map((t) => {
+      const chip = el("span", name(t), "gtag");
+      chip.style.setProperty("--t", LOOK[t]?.[1] || "#ff3b5c");
+      return chip;
+    }));
+    return box;
+  };
+  async function tagsApi(body) {
+    const r = await fetch(API + "/tags", {
+      method: body ? "POST" : "GET",
+      headers: token ? { authorization: "Bearer " + token, "content-type": "application/json" } : {},
+      body: body && JSON.stringify(body),
+    });
+    const d = await r.json();
+    if (!r.ok || !d.tags) throw new Error(d.error || "Функция тегов не настроена");
+    return d;
+  }
+  function show(info) {
+    const of = (id) => info.tags.find((x) => x.id === id)?.tags || [];
+    let mine = $("mytags");
+    if (!mine) {
+      mine = el("div"); mine.id = "mytags";
+      document.querySelector("#pf h2").after(mine);
+    }
+    mine.replaceChildren(chips(of(last.user.id)));
+    [...$("board").children].forEach((row, i) => {
+      row.querySelector(".gtags")?.remove();
+      if (last.board[i]) row.querySelector(".grow").append(" ", chips(of(last.board[i].id)));
+    });
+    if (info.admin) panel(info);
+  }
+  function panel(info) {
+    if ($("tagadmin")) return;
+    let current = info;
+    const box = el("div"), who = el("select"), list = el("div"), save = el("button", "Выдать теги"), note = el("p");
+    box.id = "tagadmin";
+    last.board.forEach((u) => who.add(new Option(u.name, u.id)));
+    const boxes = info.all.map((t) => {
+      const label = el("label"), check = el("input");
+      check.type = "checkbox"; check.value = t;
+      label.append(check, name(t));
+      list.append(label);
+      return check;
+    });
+    const fill = () => {
+      const has = current.tags.find((x) => x.id === Number(who.value))?.tags || [];
+      boxes.forEach((c) => (c.checked = has.includes(c.value)));
+    };
+    who.onchange = fill;
+    save.onclick = async () => {
+      try {
+        current = await tagsApi({ id: Number(who.value), tags: boxes.filter((c) => c.checked).map((c) => c.value) });
+        show(current); fill(); note.textContent = "Сохранено";
+      } catch (e) { note.textContent = e.message; }
+    };
+    fill();
+    box.append(el("h3", "Выдача тегов (до 3)"), who, list, save, note);
+    $("fav").before(box);
+  }
+ (function () {
+  const base = render;
+  render = function (d) {
+    base(d);
+    last = d;
+    tagsApi()
+      .then(show)
+      .catch((e) => console.warn(e.message));
+  };
+})();
