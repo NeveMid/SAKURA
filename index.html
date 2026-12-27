@@ -1159,8 +1159,18 @@ function medalMmr(tier) {
 .gtags{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:8px;vertical-align:middle}
 .gtag{display:inline-flex;align-items:center;gap:6px;padding:3px 14px;border-radius:30px;font-size:.8em;white-space:nowrap;color:color-mix(in srgb,var(--t) 35%,#fff);border:1px solid var(--t);background:color-mix(in srgb,var(--t) 14%,transparent);box-shadow:0 0 12px color-mix(in srgb,var(--t) 70%,transparent),inset 0 0 8px color-mix(in srgb,var(--t) 35%,transparent);text-shadow:0 0 8px var(--t)}
 #mytags{display:flex;justify-content:center;margin-bottom:10px}
-#adm{text-align:center}#adm select{margin:8px}
-#adm label{display:inline-flex;gap:6px;margin:8px;align-items:center}` }));
+#adm{text-align:center}#adm select{display:none}
+.people{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:6px 0 16px}
+.people button{display:flex;align-items:center;gap:10px;padding:8px 16px 8px 8px;background:#ffffff0a!important;border:1px solid #ffffff1a!important;box-shadow:none!important}
+.people button.on{border-color:var(--accent)!important;background:color-mix(in srgb,var(--accent) 28%,transparent)!important;box-shadow:0 0 16px color-mix(in srgb,var(--accent) 55%,transparent)!important}
+.people img{width:34px;height:34px;border-radius:50%}
+.tagpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.tagpick label{display:flex;justify-content:center;align-items:center;gap:8px;padding:11px;border-radius:30px;cursor:pointer;border:1px solid #ffffff1f;background:#ffffff08;transition:transform .2s,box-shadow .2s,border-color .2s}
+.tagpick label:hover{transform:translateY(-2px);border-color:var(--t)}
+.tagpick input{position:absolute;opacity:0;width:1px;height:1px}
+.tagpick label:has(:checked){border-color:var(--t);background:color-mix(in srgb,var(--t) 18%,transparent);box-shadow:0 0 14px color-mix(in srgb,var(--t) 65%,transparent),inset 0 0 10px color-mix(in srgb,var(--t) 30%,transparent);text-shadow:0 0 8px var(--t)}
+.tagpick label:has(:disabled){opacity:.35;cursor:default}
+.tagpick label:has(:focus-visible){outline:2px solid #fff}` }));
 
   const name = (t) => `${LOOK[t]?.[0] || ""}\uFE0E ${t}`;
   let last, info = { tags: [] };
@@ -1187,13 +1197,27 @@ function medalMmr(tier) {
   const boxes = Object.keys(LOOK).map((t) => {
     const label = el("label"), check = el("input");
     check.type = "checkbox"; check.value = t;
+    label.style.setProperty("--t", LOOK[t][1]);
     label.append(check, name(t));
     list.append(label);
     return check;
   });
-  const fill = () => boxes.forEach((c) => (c.checked = of(Number(who.value)).includes(c.value)));
+  list.className = "tagpick";
+  const limit = () => {
+    const full = boxes.filter((c) => c.checked).length >= 3;
+    boxes.forEach((c) => (c.disabled = full && !c.checked));
+  };
+  const fill = () => { boxes.forEach((c) => (c.checked = of(Number(who.value)).includes(c.value))); limit(); };
+  const people = el("div", "", "people");
+  const drawPeople = (users) => people.replaceChildren(...users.map((u) => {
+    const b = el("button", "", String(u.id) === who.value ? "on" : ""), img = el("img");
+    img.src = u.avatar || ""; img.alt = "";
+    b.append(img, el("span", u.name));
+    b.onclick = () => { who.value = u.id; who.dispatchEvent(new Event("change")); drawPeople(users); };
+    return b;
+  }));
   who.onchange = () => { note.textContent = ""; fill(); };
-  card.append(el("h2", "Теги пользователей (до 3)"), who, list, save, note);
+  card.append(el("h2", "Теги пользователей (до 3)"), who, people, list, save, note);
 
   async function tagsApi(body) {
     const r = await fetch(API + "/tags", {
@@ -1226,10 +1250,11 @@ function medalMmr(tier) {
   };
 
   let dirty = false; // не сбивать отмеченные галочки при обновлении
-  list.onchange = () => (dirty = true);
+  list.onchange = () => { dirty = true; limit(); };
   save.addEventListener("click", () => (dirty = false));
   who.addEventListener("change", () => (dirty = false));
 
+  window.userChips = chips;
   const base = render;
   render = function (d) {
     base(d);
@@ -1240,10 +1265,92 @@ function medalMmr(tier) {
       who.replaceChildren(...d.board.map((u) => new Option(u.name, u.id)));
       if (chosen) who.value = chosen;
     }
+    drawPeople(d.board);
     tagsApi().then((x) => { info = x; draw(); if (!dirty) fill(); })
       .catch((e) => (note.textContent = e.message));
   };
   call("me");
+})();
+</script>
+<style>
+#board .row,#friends .row{cursor:pointer}
+#user{text-align:center}
+#user .top{display:flex;flex-direction:column;align-items:center;gap:8px}
+#user .top>img{width:120px;height:120px;border-radius:50%;border:3px solid var(--accent);box-shadow:0 0 24px var(--accent)}
+#user h2{margin:0;font-size:1.8em}
+#user .favs{margin-top:8px}#user .match{text-align:left}
+#user .back{float:left}
+</style>
+<script>
+// профиль любого пользователя по клику в лидерборде или друзьях
+(() => {
+  const users = new Map(), card = el("div", "", "card");
+  card.id = "user"; card.hidden = true;
+  $("app").append(card);
+  views.user = [card];
+  const basePerson = person;
+  person = function (u, place) {
+    users.set(u.id, u);
+    const row = basePerson(u, place);
+    row.dataset.uid = u.id; row.tabIndex = 0;
+    return row;
+  };
+  const get = async (p) => { const r = await fetch(OD + p); if (!r.ok) throw new Error(); return r.json(); };
+  let current;
+  const tile = (value, label) => { const d = el("div"); d.append(el("b", value), el("small", label)); return d; };
+  async function open(id, from) {
+    const u = users.get(id);
+    if (!u) return;
+    current = id;
+    const back = el("button", "← Назад", "back"), top = el("div", "", "top"), body = el("div", "Загружаю…");
+    back.onclick = () => show(from);
+    const img = el("img"); img.src = u.avatar || ""; img.alt = "";
+    const title = el("h2", u.name);
+    title.append(...adminBadge(u.id));
+    top.append(img, title, window.userChips ? window.userChips(u.id) : "", rankIcon(u.rank), el("b", rankName(u.rank)));
+    const link = el("a", "Открыть профиль Steam", "btn");
+    link.href = "https://steamcommunity.com/profiles/" + (76561197960265728n + BigInt(u.id));
+    link.target = "_blank"; link.rel = "noopener";
+    card.replaceChildren(back, top, body, link);
+    show("user");
+    scrollTo({ top: 0 });
+    try {
+      const [wl, played, recent, heroes] = await Promise.all([
+        get(`/players/${id}/wl?date=365&significant=0`), get(`/players/${id}/heroes`),
+        get(`/players/${id}/matches?limit=8`), loadHeroes()]);
+      if (current !== id) return;
+      const total = wl.win + wl.lose, sum = el("div", "", "ysum");
+      sum.append(tile(signed(u.gain), "MMR за 7 дней"), tile(total, "Матчей за год"),
+        tile(wl.win + " / " + wl.lose, "Win / Lose"), tile(total ? Math.round((100 * wl.win) / total) + " %" : "—", "Винрейт"));
+      const favs = el("div", "", "favs");
+      favs.append(...played.filter((x) => x.games > 0).sort((a, b) => b.games - a.games).slice(0, 3).map((x) => {
+        const hero = heroes[x.hero_id], fav = el("div", "", "fav");
+        fav.style.setProperty("--plus", "var(--accent)");
+        fav.append(face(hero, "big"), el("b", hero?.localized_name || "?"),
+          el("small", `Матчей: ${x.games} · Винрейт: ${Math.round((100 * x.win) / x.games)} %`));
+        return fav;
+      }));
+      const list = el("div");
+      list.append(...recent.filter((m) => m.radiant_win !== null).map((m) => {
+        const win = isWin(m), row = el("div", "", "match" + (win ? "" : " lost"));
+        row.append(face(heroes[m.hero_id], "mini"), el("span", win ? "W" : "L", "tag " + (win ? "win" : "loss")),
+          el("span", `${m.kills} / ${m.deaths} / ${m.assists}`), el("span"), el("span"),
+          m.average_rank ? rankIcon(m.average_rank, "small") : el("span"), el("small", ago(m.start_time), "when"));
+        return row;
+      }));
+      body.replaceChildren(sum, el("h3", "Любимые герои"), favs, el("h3", "Последние матчи"), list);
+    } catch {
+      if (current === id) body.textContent = "Не удалось загрузить статистику. Откройте профиль позже.";
+    }
+  }
+  for (const box of ["board", "friends"]) {
+    const pick = (e) => {
+      const row = e.target.closest(".row");
+      if (row) open(Number(row.dataset.uid), document.querySelector("[data-go].active")?.dataset.go || "lb");
+    };
+    $(box).addEventListener("click", pick);
+    $(box).addEventListener("keydown", (e) => e.key === "Enter" && pick(e));
+  }
 })();
 </script>
 </html>
